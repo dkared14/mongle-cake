@@ -208,7 +208,8 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .ibub svg.cake{width:auto;height:380px;max-width:100%;margin-top:-6px}
 
 /* 손님의 주문을 한눈에 확인하는 카드 */
-#introFull .intro{width:1080px;margin:34px auto 0;gap:22px;align-items:center;justify-content:center}
+#introFull{justify-content:center}
+#introFull .intro{width:1080px;margin:0 auto 20px;gap:22px;align-items:center;justify-content:center}
 #introFull .intro .ani{width:285px;flex:0 0 285px;align-self:flex-end;margin-bottom:34px}
 #introFull .order-panel{width:725px;display:flex;flex-direction:column;align-items:center;gap:20px}
 #introFull .ibub{width:725px;margin:0;padding:24px 32px 26px;border-radius:38px;background:#fffaf1;display:flex;flex-direction:column;align-items:center}
@@ -341,6 +342,10 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .walker.peek .heart{opacity:1;animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
 @keyframes wbob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(3deg)}}
 #title .title-actions{z-index:4}
+/* 원스토어 앱 안: 오른쪽 위에 원스토어 메뉴 버튼이 떠 있어서, 완성 버튼은 오른쪽 아래로, 날짜 표시는 조금 아래로 */
+#app.ones .next{top:auto;bottom:16px}
+#app.ones .daybar{top:124px}
+.toast{position:absolute;left:50%;bottom:24px;translate:-50% 0;z-index:30;background:rgba(60,40,30,.9);color:#fff;font-size:22px;padding:10px 22px;border-radius:99px;white-space:nowrap;pointer-events:none;animation:pop .3s}
 /* 프로스팅·토핑(과일·소스·꾸미기)은 한 줄에 2개씩 크게 */
 .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid.two .cell{height:160px}
@@ -357,7 +362,8 @@ sdk.onBackPressed(() => !!(H() && H().back()));
 // 전면광고: 게임이 window.cakeAds.nextDay() 를 부르면 광고를 띄우고, 끝나거나 실패하면 그냥 넘어가요
 function setupAds() {
   try {
-    if (!sdk.ads || !sdk.ads.isSupported("interstitial")) return;
+    if (!sdk.ads || !sdk.ads.isSupported("interstitial")) { window.cakeAdsState = "광고 기능을 지원하지 않는 원스토어 앱 버전"; return; }
+    window.cakeAdsState = "ready";
     const id = "xJM9L-2GQJ-QBMW-A628";
     sdk.ads.loadInterstitial({ placementId: id });
     window.cakeAds = {
@@ -365,10 +371,10 @@ function setupAds() {
         .catch(() => ({ status: "failed" }))
         .finally(() => sdk.ads.loadInterstitial({ placementId: id }))
     };
-  } catch (e) { console.warn("ONE store ads", e); }
+  } catch (e) { window.cakeAdsState = "광고 준비 오류 " + (e && (e.reason || e.message)); console.warn("ONE store ads", e); }
 }
 sdk.initializeAsync()
-  .then(info => { if (!info || info.err) return; setupAds(); sdk.setLoadingProgress(100); return document.fonts.ready.then(() => sdk.startGameAsync()); })
+  .then(info => { if (!info || info.err) { if (info && info.err && info.err !== "Platform Not Supported") window.cakeAdsState = "원스토어 연결 오류 " + info.err; return; } document.getElementById("app")?.classList.add("ones"); setupAds(); sdk.setLoadingProgress(100); return document.fonts.ready.then(() => sdk.startGameAsync()); })
   .catch(e => console.warn("ONE store SDK", e && e.reason, e && e.message));
 </script>
 </head>
@@ -923,7 +929,7 @@ function orderLine(o){const n=cakeName(o);
   return{head:'',text:pick(opts)}}
 function showIntro(zoom){const r=RL().find(x=>x.f(S.order));
   if(!zoom){const L=S.order.line||(S.order.line=orderLine(S.order)),f=$('#introFull');f.hidden=false;
-    f.innerHTML=`<div class="intro"><div class="ani">${custSVG(S.animal,'wait')}</div><div class="order-panel"><div class="ibub"><h3>${S.order.bday?'생일 손님 · ':''}${S.animal.n}의 주문</h3><p>“${L.text}”</p>${cakeSVG(S.order)}</div><button class="go btn3 order-start" data-act="begin"><span>${WORD()} 만들기!</span></button></div></div>`;return}
+    f.innerHTML=`<button class="abs home btn3" data-act="home" aria-label="처음으로"><svg viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#fff" stroke="#5B3A29" stroke-width="1.6" stroke-linejoin="round"/></svg></button><div class="intro"><div class="ani">${custSVG(S.animal,'wait')}</div><div class="order-panel"><div class="ibub"><h3>${S.order.bday?'생일 손님 · ':''}${S.animal.n}의 주문</h3><p>“${L.text}”</p>${cakeSVG(S.order)}</div><button class="go btn3 order-start" data-act="begin"><span>${WORD()} 만들기!</span></button></div></div>`;return}
   const it=$('#intro');it.hidden=false;const act=zoom?'unzoom':'begin';it.dataset.act=act;
   it.innerHTML=`<div class="pop" data-act="noop"><div class="face">${custSVG(S.animal,'wait',1)}</div><h3>${S.animal.n}의 주문: ${cakeName(S.order)}</h3><div class="big"><svg class="cake" viewBox="22 -6 256 252" role="img" aria-label="주문">${cakeInner(S.order)}</svg></div><button class="x btn3" data-act="${act}" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M6 6l12 12M18 6L6 18" stroke="#5B3A29" stroke-width="1.2" stroke-linecap="round" opacity=".3"/></svg></button><button class="go btn3" data-act="${act}"><span>${zoom?'계속 만들기!':WORD()+' 만들기!'}</span></button></div>`}
 function drawCust(m,enter){const c=$('#cust');c.className=enter?'enter':'';c.innerHTML=custSVG(S.animal,m,1)}
@@ -1081,6 +1087,9 @@ function showTitle(){
   <div class="title-actions"><button class="go btn3" data-act="start"><span>게임 시작!</span></button><button class="go alt btn3" data-act="book"><span>레시피 북</span></button><button class="go alt btn3" data-act="shop" style="background:#FFD35A"><span>상점</span></button><button class="go alt btn3" data-act="cal" style="background:#7FC8F5"><span>달력</span></button></div></div>`;}
 /* 버튼 */
 let adBusy=false;
+/* 광고가 안 나왔을 때 이유를 화면 아래에 잠깐 보여 줘요 (원스토어 오류 사유) */
+const ADWHY={no_fill:'지금 보여 줄 광고가 없어요',invalid_request:'광고 ID가 등록 안 됐거나 맞지 않아요',product_not_registered:'게임이 광고 서버에 아직 등록 안 됐어요',not_initialized:'광고 준비가 아직 안 끝났어요',show_failed:'광고를 띄우지 못했어요',network_error:'인터넷 연결 문제',platform_not_supported:'이 원스토어 앱 버전은 광고를 지원하지 않아요',unsupported_screen:'이 화면에서는 광고를 못 띄워요',ad_opt_out:'광고 받지 않기 설정',timeout:'시간 초과',already_showing:'다른 광고가 떠 있어요',internal_error:'내부 오류'};
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;app.appendChild(t);setTimeout(()=>t.remove(),6000)}
 document.addEventListener('click',e=>{
   if(suppress&&e.target.closest('#scroller')){suppress=false;return}const b=e.target.closest('[data-act]');if(!b||!b.dataset.act||b.disabled)return;const parts=b.dataset.act.split(':'),a=parts[0],v=parts.slice(1).join(':'),m=S.me;
   if(a=='noturn'){noturn=true;fit();return}
@@ -1101,10 +1110,10 @@ document.addEventListener('click',e=>{
   if(a=='nextday'){if(adBusy)return;pop();
     const go=()=>{adBusy=false;nextDay();$('#dayv').hidden=true;$('#calv').hidden=true;newOrder()};
     /* 원스토어 웹게임: 다음 날로 넘어가기 전에 전면광고를 한 번 보여 줘요. 광고가 없거나 실패해도 그냥 넘어가요 */
-    const ad=window.cakeAds&&window.cakeAds.nextDay;if(!ad){go();return}
+    const ad=window.cakeAds&&window.cakeAds.nextDay;if(!ad){go();if(window.cakeAdsState)toast('광고 안 나옴: '+window.cakeAdsState);return}
     adBusy=true;const sp=e.target.closest('button')?.querySelector('span');if(sp)sp.textContent='광고 불러오는 중…';
-    Promise.resolve().then(()=>window.cakeAds.nextDay()).then(go,go);return}
-  if(a=='home'){pop();showTitle();return}
+    Promise.resolve().then(()=>window.cakeAds.nextDay()).then(r=>{go();if(r&&r.status=='failed')toast('광고 안 나옴: '+(ADWHY[r.reason]||'')+' ('+(r.reason||'?')+')')},er=>{go();toast('광고 오류: '+(er&&(er.reason||er.message)))});return}
+  if(a=='home'){pop();$('#introFull').hidden=true;showTitle();return}
   if(a=='book'){pop();showBook();return}
   if(a=='closebook'){pop();$('#bookv').hidden=true;return}
   if(a=='replay'){if(S.order)speak(orderText(S.order));return}

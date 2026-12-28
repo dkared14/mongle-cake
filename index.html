@@ -320,7 +320,28 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .order{left:calc(506px + var(--dx,0px)/2)}
 .pillbtn.undo{left:calc(886px + var(--dx,0px))}.pillbtn.redo{left:calc(982px + var(--dx,0px))}
 #title .title-scene{right:auto;width:1280px;left:calc(var(--dx,0px)/2)}
-/* 토핑(과일·소스·꾸미기)은 한 줄에 2개씩 크게 */
+/* 첫 화면: 가게 밖 거리 (하늘, 구름, 인도, 차도) 와 지나가는 손님들 */
+.street{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:linear-gradient(#CBE8FF 0,#E6F5FF 260px,#FFF6E6 470px)}
+.street .walk{position:absolute;left:0;right:0;top:548px;bottom:0;border-top:8px solid #D7B08A;background:repeating-linear-gradient(90deg,#F4E0C6 0 116px,#E2C39F 116px 120px)}
+.street .walk::before{content:"";position:absolute;left:0;right:0;top:62px;height:4px;background:#E2C39F}
+.street .road{position:absolute;left:0;right:0;bottom:0;height:34px;background:#A7B0BB;border-top:6px solid #fff}
+.street .road::after{content:"";position:absolute;left:0;right:0;top:12px;height:5px;background:repeating-linear-gradient(90deg,#fff 0 46px,transparent 46px 92px)}
+.cloud{position:absolute;width:120px;height:38px;border-radius:99px;background:#fff;opacity:.9;animation:cloud 70s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{left:18px;top:-22px;width:50px;height:50px}.cloud::after{left:56px;top:-14px;width:40px;height:40px}
+.cloud.c2{top:110px;animation-duration:95s;animation-delay:-40s;scale:.8}.cloud.c3{top:40px;animation-duration:85s;animation-delay:-70s;scale:.65}
+@keyframes cloud{from{left:-160px}to{left:100%}}
+.walkers{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.walker{position:absolute;left:0;bottom:24px;width:124px}
+.walker::after{content:"";position:absolute;left:18px;right:18px;bottom:-4px;height:10px;border-radius:50%;background:rgba(91,58,41,.16);z-index:-1}
+.walker .wb{animation:wbob .45s ease-in-out infinite alternate}
+.walker svg{display:block;width:100%;height:auto}
+.walker.peek .wb{animation-play-state:paused}
+.walker .heart{position:absolute;left:50%;top:-34px;translate:-50% 0;width:40px;height:40px;opacity:0;transition:opacity .3s}
+.walker.peek .heart{opacity:1;animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes wbob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(3deg)}}
+#title .title-actions{z-index:4}
+/* 프로스팅·토핑(과일·소스·꾸미기)은 한 줄에 2개씩 크게 */
 .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid.two .cell{height:160px}
 .grid.two .cell .well svg{width:140px;height:130px}
@@ -333,8 +354,21 @@ sdk.on("pause", () => H() && H().pause());
 sdk.on("resume", () => H() && H().resume());
 sdk.on("exit", () => H() && H().save());
 sdk.onBackPressed(() => !!(H() && H().back()));
+// 전면광고: 게임이 window.cakeAds.nextDay() 를 부르면 광고를 띄우고, 끝나거나 실패하면 그냥 넘어가요
+function setupAds() {
+  try {
+    if (!sdk.ads || !sdk.ads.isSupported("interstitial")) return;
+    const id = "xJM9L-2GQJ-QBMW-A628";
+    sdk.ads.loadInterstitial({ placementId: id });
+    window.cakeAds = {
+      nextDay: () => sdk.ads.showInterstitialAsync({ placementId: id })
+        .catch(() => ({ status: "failed" }))
+        .finally(() => sdk.ads.loadInterstitial({ placementId: id }))
+    };
+  } catch (e) { console.warn("ONE store ads", e); }
+}
 sdk.initializeAsync()
-  .then(info => { if (!info || info.err) return; sdk.setLoadingProgress(100); return document.fonts.ready.then(() => sdk.startGameAsync()); })
+  .then(info => { if (!info || info.err) return; setupAds(); sdk.setLoadingProgress(100); return document.fonts.ready.then(() => sdk.startGameAsync()); })
   .catch(e => console.warn("ONE store SDK", e && e.reason, e && e.message));
 </script>
 </head>
@@ -726,7 +760,7 @@ function showDayEnd(){const v=$('#dayv'),d=P.day,t=P.dt,tm=d+1,ev=eventsOf(tm);v
   v.innerHTML=`<h2 class="big-title">${d}일째 영업 마감!</h2><div class="dayend"><figure class="dbest">${P.dbest?cakeSVG(P.dbest.cake):''}<figcaption>오늘 가장 잘 만든 케이크</figcaption></figure>
   <div class="dstats"><div class="prize">${skyIcon(2)}손님 ${P.dc}명</div><div class="prize">${LVSTAR}별 ${t.stars}개</div><div class="prize recipe">오늘 점수 ${t.score+(t.bonus||0)}점${t.bonus?` <small style="font-size:17px;color:var(--soft)">(주말 장사 보너스 +${t.bonus})</small>`:''}</div><div class="prize">${COINI}코인 +${t.coins}</div>${t.mgift?`<div class="prize recipe">${GIFTI}한 달 결산 선물: ${BY[t.mgift].n}!</div>`:''}<div class="dstamp">${stampSVG(P.stamps[d])}</div></div></div>
   <p class="tmr">내일은 ${DOW[dowOf(tm)]}요일${ev.length?` · ${ev.map(e=>e.ic+e.n).join(' · ')}!`:'이에요'}</p>
-  <div class="row"><button class="go alt btn3" data-act="cal"><span>달력 보기</span></button><button class="go btn3" data-act="nextday"><span>내일 장사하기!</span></button></div>`;win()}
+  <div class="row"><button class="go alt btn3" data-act="cal"><span>달력 보기</span></button><button class="go btn3" data-act="nextday"><span>${window.cakeAds?'광고 보고 ':''}내일 장사하기!</span></button></div>`;win()}
 function showCal(){const v=$('#calv'),m=monOf(P.day),d0=(m-1)*28;v.hidden=false;let cells='';
   for(let i=1;i<=28;i++){const d=d0+i,st=P.stamps[d];cells+=`<div class="cd${d==P.day?' today':d<P.day?' past':''}"><b>${i}</b>${st?stampSVG(st):''}<span class="evs">${eventsOf(d).map(e=>e.ic).join('')}</span></div>`}
   v.innerHTML=`<h2 class="big-title">${m}월 달력</h2><button class="go alt btn3 closex" data-act="calclose"><span>닫기</span></button><div class="calgrid">${DOW.map((w,i)=>`<div class="cw${i==5?' sat':i==6?' sun':''}">${w}</div>`).join('')}${cells}</div>
@@ -746,14 +780,16 @@ function toolCell(T){const t=TOOL[T.id];const dish=`<g transform="translate(22,5
   return{act:'tool:'+T.id,sel:S.tool==T.id,lb:T.n,ic}}
 function sprkHeap(cols=SPR,sd='sprk'){const SPR=cols;const r=rng(sd);let o='';for(let i=0;i<70;i++){const x=(r()-.5)*80,y=62-r()*r()*90;o+=`<rect x="-4.5" y="-1.6" width="9" height="3.2" rx="1.6" fill="${SPR[i%SPR.length]}" stroke="#5B3A29" stroke-width=".9" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${Math.round(r()*180)})"/>`}return`<svg ${VB}>${o}</svg>`}
 function sprkIcon(){return`<svg viewBox="-20 -22 40 40"><rect x="-10" y="-10" width="20" height="26" rx="5" fill="#E6F4FF" stroke="#9FB6C8" stroke-width="1.5"/><rect x="-11" y="-16" width="22" height="7" rx="2" fill="#FF7EAC"/></svg>`}
+/* 프로스팅 색: 낮은 그릇에 소복이 담긴 휘핑크림 (크림이 그릇보다 크게 보이게) */
+const pipeBowl=c=>{const d=shade(c,-.22);return`<svg viewBox="-50 -58 100 98"><path d="M-40,10C-48,-6-36,-18-26,-12C-30,-30-10,-34-6,-22C-4,-38 18,-36 14,-20C24,-30 44,-20 34,-6C46,-4 44,8 40,10Z" fill="${c}" stroke="#5B3A29" stroke-width="3" stroke-linejoin="round"/><path d="M-26,-10Q-24,0-28,8M-6,-20Q-4,-4-8,8M14,-18Q18,-4 12,8M32,-6Q32,2 28,8" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-30" cy="-6" rx="5" ry="3" fill="#fff" opacity=".65"/><ellipse cx="-12" cy="-24" rx="5" ry="3" fill="#fff" opacity=".65"/><ellipse cx="8" cy="-24" rx="4" ry="2.5" fill="#fff" opacity=".65"/><path d="M-45,6H45Q42,34 0,36Q-42,34-45,6Z" fill="#fff" stroke="#5B3A29" stroke-width="3" stroke-linejoin="round"/><path d="M-43,14H43" stroke="${c}" stroke-width="5"/><path d="M-43,14H43" stroke="#5B3A29" stroke-width="5" opacity=".08"/><path d="M-28,28Q0,33 28,28" stroke="#E6EEF8" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`};
 const creamHeap=(id,c)=>{const d=shade(c,-.2);return`<svg ${VB}><g transform="translate(0,34)"><path d="M-36,-6C-36,-30-18,-46 0,-46C18,-46 36,-30 36,-6Z" fill="${c}" stroke="#5B3A29" stroke-width="3"/><path d="M-6,-45Q0,-62 9,-47" fill="${c}" stroke="#5B3A29" stroke-width="3" stroke-linejoin="round"/><path d="M-24,-16Q0,-28 24,-16M-14,-31Q0,-39 14,-31" stroke="${d}" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="-14" cy="-32" rx="6" ry="3.5" fill="#fff" opacity=".55"/><path d="M-42,-8H42Q42,34 0,34Q-42,34-42,-8Z" fill="#fff" stroke="#5B3A29" stroke-width="3" stroke-linejoin="round"/><path d="M-39,6H39" stroke="#7FB4F0" stroke-width="6"/><path d="M-30,24Q0,30 30,24" stroke="#E6EEF8" stroke-width="4" fill="none"/><g transform="translate(30,-30) rotate(28)"><rect x="-4" y="-40" width="8" height="34" rx="3" fill="#E7A25D" stroke="#5B3A29" stroke-width="2.5"/><path d="M-9,-8H9L6,22H-6Z" fill="#D8E3EF" stroke="#5B3A29" stroke-width="2.5" stroke-linejoin="round"/></g></g></svg>`};
 const CSTEPS=[
  {t:'자르기',say:'틀을 고르고 빵을 콕 눌러서 잘라요',c:()=>[{act:'shape:circle',lb:'동그란 빵 그대로',sel:S.me.shape=='circle'&&!S.cutter,ic:`<svg viewBox="-1.45 -1.9 2.9 3.8"><path d="${unitPath('circle')}" fill="${SPONGE}" stroke="#5B3A29" stroke-width=".09"/><path d="${unitPath('circle')}" transform="scale(.6)" fill="#fff" opacity=".2"/></svg>`},
    ...SHAPES.filter(s=>s.id!='circle').map(s=>({act:isLocked(s.id)?'locked:'+s.id:'cutter:'+s.id,lock:isLocked(s.id),sel:S.cutter?S.cutter==s.id:S.me.shape==s.id,lb:s.n+' 틀',ic:cutterIcon(s.id,'-1.45 -1.9 2.9 3.8')}))]},
  {t:'크림',say:'주걱으로 크림을 쓱쓱 발라요',c:()=>[{sec:SECI.spat},...CREAMS.map(c=>({act:isLocked(c.id)?'locked:'+c.id:'spcolor:'+c.id,lock:isLocked(c.id),sel:spreadColor==c.id,lb:c.n,ic:creamHeap('c'+c.id,c.c)})),
-   {sec:SECI.coat},{act:'coat',lb:'한번에 바르기',ic:`<svg viewBox="60 40 180 150">${cakeInner({shape:S.me.shape,cream:spreadColor,fstyle:null,fcolor:'white',items:[]})}</svg>`}]},
+   {sec:SECI.coat},{act:'coat',lb:'한번에 바르기',ic:`<svg viewBox="20 -6 260 250" style="overflow:hidden">${cakeInner({shape:S.me.shape,cream:spreadColor,fstyle:null,fcolor:'white',items:[]})}</svg>`}]},
  {t:'프로스팅',say:'크림 모양과 색을 고르고 케이크에 짜요',c:()=>[{sec:SECI.shape},...PSHAPES.map(v=>({act:'pshape:'+v,sel:pipeShape==v,lb:v,ic:`<svg viewBox="-24 -26 48 48">${freePipeArt(0,0,curPipeC(),1.35,v)}</svg>`})),
-   {sec:SECI.color},...FCOLORS.map(c=>({act:isLocked(c.id)?'locked:'+c.id:'pcolor:'+c.id,lock:isLocked(c.id),sel:pipeColor==c.id,lb:c.n,ic:`<svg viewBox="-20 -20 40 40"><circle r="15" fill="${c.c}" stroke="#5B3A29" stroke-width="2.5"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff" opacity=".55"/></svg>`})),
+   {sec:SECI.color},...FCOLORS.map(c=>({act:isLocked(c.id)?'locked:'+c.id:'pcolor:'+c.id,lock:isLocked(c.id),sel:pipeColor==c.id,lb:c.n,ic:pipeBowl(c.c)})),
    {sec:SECI.border},...FSTYLES.map(f=>({act:'fstyle:'+f.id,sel:S.me.fstyle==f.id,lb:f.n,ic:cakeSVG({shape:'circle',cream:S.me.cream,fstyle:f.id,fcolor:pipeColor,items:[]})})),{act:'fstyle:',lb:'없애기',sel:!S.me.fstyle,ic:NONEI}]},
  {t:'과일',say:'과일을 고르고 케이크를 콕콕 눌러요',c:()=>FRUITS.map(itemCell)},
  {t:'소스',say:'소스를 손가락으로 쭉 그려요',c:()=>SAUCES.map(toolCell)},
@@ -799,7 +835,7 @@ function drawTray(){
   const tstep=tid?{shape:0,cream:1,fcolor:2}[kind(tid)]??(FRUITS.some(f=>f.id==tid)?3:5):-1;
   $('#rail').innerHTML=STEPS.map((st,i)=>`<button class="${i==S.step?'on':''}" data-act="cat:${i}" aria-label="${st.t}">${ic[i]}${i==tstep?`<span class="rtry">${TRYI}</span>`:''}</button>`).join('');
   const all=STEPS[S.step].c().filter(Boolean),cells=all.filter(c=>c.sec||!c.lock||c.act=='locked:'+tid),locked=all.some(c=>c.lock);
-  $('#grid').classList.toggle('two',[3,4,5].includes(S.step));
+  $('#grid').classList.toggle('two',[1,2,3,4,5].includes(S.step));
   $('#grid').innerHTML=cells.map(c=>c.sec!=null?`<div class="sec">${c.sec}<i></i></div>`:c.lock?
     `<button class="cell trialcell" data-act="trial:${tid}" aria-label="${BY[tid].n} 써 보기"><span class="well">${c.ic}</span><span class="price trytag">${TRYI}${tprice(tid)?'써 보기 '+tprice(tid):'공짜!'}</span></button>`:
     `<button class="cell${c.sel?' sel':''}" data-act="${c.act}" aria-label="${c.lb||''}"><span class="well">${c.ic}</span>${c.bonus?`<span class="price">${LVSTAR}+${c.bonus}점</span>`:''}</button>`).join('')
@@ -814,7 +850,19 @@ let S={animal:null,order:null,me:null,step:0,tool:null,undo:[],redo:[],playing:f
 const nm=(L,id)=>(L.find(x=>x.id==id)||{}).n||'';
 const snap=()=>{S.undo.push(JSON.stringify(S.me));if(S.undo.length>60)S.undo.shift();S.redo=[];btns()};
 const btns=()=>{document.querySelector('[data-act=undo]').disabled=!S.undo.length;document.querySelector('[data-act=redo]').disabled=!S.redo.length};
-function orderText(o){const tp=[...new Set(o.items.map(i=>i.t))].filter(f=>ART[f]).map(f=>ART[f].n);const r=RECIPES.find(r=>r.f(o));return(r?`${r.n} 주세요! `:'케이크 주세요! ')+`${nm(SHAPES,o.shape)} 모양에 ${nm(CREAMS,o.cream)} 크림, ${nm(FCOLORS,o.fcolor)} ${nm(FSTYLES,o.fstyle)} 프로스팅! 위에는 ${tp.join('랑 ')} 올려 주세요!`}
+/* 주문 케이크 이름: 레시피 주문이면 레시피 이름, 아니면 맛·과일로 지어요 (예: 민트 초코 딸기 케이크).
+   초만 꽂혔다고 '생일 케이크'가 되지 않게, 초는 이름 앞쪽 특징 뒤에 '생일'만 붙여요 */
+const FFLAV={brown:'초코','f-mint':'민트'};
+function cakeName(o){
+  if(o.recipe){const r=RECIPES.find(x=>x.id==o.recipe);if(r)return r.n}
+  const r=RECIPES.find(x=>x.id!='bday'&&x.f(o));if(r)return r.n;
+  const cnt={};o.items.forEach(i=>{if(i.k=='fruit'&&ART[i.t])cnt[i.t]=(cnt[i.t]||0)+1});
+  const fr=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(t=>ART[t].n);
+  const fl=o.fstyle&&FFLAV[o.fcolor],w=[nm(CREAMS,o.cream)];if(fl)w.push(fl);
+  fr.slice(0,fl?1:2).forEach(n=>w.push(n));
+  if(!fr.length){const d=o.items.find(i=>i.k=='deco'&&ART[i.t]&&i.t!='candle');if(d)w.push(ART[d.t].n)}
+  return[...new Set(w.filter(Boolean))].join(' ')+(has(o,'candle')?' 생일':'')+' 케이크'}
+function orderText(o){const tp=[...new Set(o.items.map(i=>i.t))].filter(f=>ART[f]).map(f=>ART[f].n);return`${cakeName(o)} 주세요! `+`${nm(SHAPES,o.shape)} 모양에 ${nm(CREAMS,o.cream)} 크림, ${nm(FCOLORS,o.fcolor)} ${nm(FSTYLES,o.fstyle)} 프로스팅! 위에는 ${tp.join('랑 ')} 올려 주세요!`}
 /* 한 번 써 보기: 사지 않은 재료를 이번 주문에서만 3~5코인에 써 봐요 (수요일은 공짜) */
 const tprice=id=>isWed(P.day)?0:BY[id].p>=50?5:BY[id].p>=40?4:3;
 function trialPick(fs){const C=BUY.filter(x=>!P.unlocked.includes(x.id)&&needLv(x.id)<=lv()+1&&kind(x.id)!='plate'&&tprice(x.id)<=P.coins&&(kind(x.id)!='fcolor'||fs));return C.length?pick(C).id:null}
@@ -870,14 +918,14 @@ function newOrder(){
 }
 const bat=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28!=0};
 const J=(w,a,b)=>w+(bat(w)?a:b);
-function orderLine(o){const r=o.recipe?RECIPES.find(x=>x.id==o.recipe):RL().find(x=>x.f(o)),t0=ART[o.items[0].t].n;
-  const cr=nm(CREAMS,o.cream);const opts=r?[`<em>${r.n}</em> 주세요!`]:[`<em>${cr} 크림</em> 케이크 주세요!`,`<em>${nm(SHAPES,o.shape)} 모양</em> 케이크 만들어 줘!`,`<em>${t0}</em> 올린 케이크 먹고 싶어!`];
+function orderLine(o){const n=cakeName(o);
+  const opts=[`<em>${n}</em> 주세요!`,`<em>${n}</em> 만들어 줘!`,`<em>${n}</em> 먹고 싶어!`];
   return{head:'',text:pick(opts)}}
 function showIntro(zoom){const r=RL().find(x=>x.f(S.order));
   if(!zoom){const L=S.order.line||(S.order.line=orderLine(S.order)),f=$('#introFull');f.hidden=false;
     f.innerHTML=`<div class="intro"><div class="ani">${custSVG(S.animal,'wait')}</div><div class="order-panel"><div class="ibub"><h3>${S.order.bday?'생일 손님 · ':''}${S.animal.n}의 주문</h3><p>“${L.text}”</p>${cakeSVG(S.order)}</div><button class="go btn3 order-start" data-act="begin"><span>${WORD()} 만들기!</span></button></div></div>`;return}
   const it=$('#intro');it.hidden=false;const act=zoom?'unzoom':'begin';it.dataset.act=act;
-  it.innerHTML=`<div class="pop" data-act="noop"><div class="face">${custSVG(S.animal,'wait',1)}</div><h3>${S.animal.n}의 주문${r?': '+r.n:''}</h3><div class="big"><svg class="cake" viewBox="22 -6 256 252" role="img" aria-label="주문">${cakeInner(S.order)}</svg></div><button class="x btn3" data-act="${act}" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M6 6l12 12M18 6L6 18" stroke="#5B3A29" stroke-width="1.2" stroke-linecap="round" opacity=".3"/></svg></button><button class="go btn3" data-act="${act}"><span>${zoom?'계속 만들기!':WORD()+' 만들기!'}</span></button></div>`}
+  it.innerHTML=`<div class="pop" data-act="noop"><div class="face">${custSVG(S.animal,'wait',1)}</div><h3>${S.animal.n}의 주문: ${cakeName(S.order)}</h3><div class="big"><svg class="cake" viewBox="22 -6 256 252" role="img" aria-label="주문">${cakeInner(S.order)}</svg></div><button class="x btn3" data-act="${act}" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M6 6l12 12M18 6L6 18" stroke="#5B3A29" stroke-width="1.2" stroke-linecap="round" opacity=".3"/></svg></button><button class="go btn3" data-act="${act}"><span>${zoom?'계속 만들기!':WORD()+' 만들기!'}</span></button></div>`}
 function drawCust(m,enter){const c=$('#cust');c.className=enter?'enter':'';c.innerHTML=custSVG(S.animal,m,1)}
 function drawBubble(msg){const b=$('#bubble');b.innerHTML=msg?`<div class="msg">${msg}</div>`:cakeSVG(S.order)}
 function drawCake(drop){if(!S.me)return;$('#cake').innerHTML=cakeInner(S.me,{drop,cursor:S.cursor,cutter:S.step===0&&S.cutter&&S.playing?{id:S.cutter,anim:S.cutting}:null,scrap:S.fx=='scrap'});S.fx=null}
@@ -995,8 +1043,8 @@ function showShop(){const sh=$('#shop');sh.hidden=false;const cats=['모양','�
   sh.innerHTML=`<h2 class="big-title">상점</h2><button class="go alt btn3 closex" data-act="shopclose"><span>닫기</span></button><div class="coins" style="position:absolute;left:24px;top:28px">${COINI}<span>${P.coins}</span></div><div class="shopgrid">${cats.map(c=>`<h4>${c}</h4><div class="srow">${BUY.filter(x=>x.cat==c).sort((a,b)=>needLv(a.id)-needLv(b.id)).map(x=>{const own=P.unlocked.includes(x.id),ok=lvOk(x.id);return`<button class="sitem${own?' own':ok?'':' lvlock'}" data-act="${own?'noop':'shopbuy:'+x.id}"><span class="bic">${iconOf(x.id)}</span><b>${own?'있어요':ok?x.n:'Lv.'+needLv(x.id)+'부터'}</b>${own?'':ok?(saleId()==x.id?`<span class="price sale">${COINI}<s>${x.p}</s>${priceOf(x.id)}</span>`:`<span class="price">${COINI}${x.p}</span>`):`<span class="price lvtag">${LVSTAR}Lv.${needLv(x.id)}</span>`}</button>`}).join('')}</div>`).join('')}</div>`}
 function showTitle(){
   S.playing=false;const demo={shape:'heart',cream:'berry',fstyle:'puff',fcolor:'white',items:[0,1,2,3,4,5,6].map(i=>{const[x,y]=slotXY('heart',i);return{k:'fruit',t:i%2?'blueberry':'strawberry',x,y}})};
-  const t=$('#title');t.hidden=false;
-  t.innerHTML=`<div class="title-scene" aria-label="빵과 케이크가 진열된 동물 베이커리">
+  const t=$('#title');t.hidden=false;setTimeout(()=>spawnWalker(),400);
+  t.innerHTML=`<div class="street" aria-hidden="true"><i class="cloud" style="top:70px"></i><i class="cloud c2"></i><i class="cloud c3"></i><div class="walk"></div><div class="road"></div></div><div class="walkers" id="walkers" aria-hidden="true"></div><div class="title-scene" aria-label="빵과 케이크가 진열된 동물 베이커리">
   <span class="title-sparkle one">✦</span><span class="title-sparkle two">✧</span><span class="title-sparkle three">✦</span>
   <svg class="store" viewBox="0 0 708 585" aria-hidden="true">
   <ellipse cx="354" cy="552" rx="300" ry="21" fill="#edd8c8"/>
@@ -1032,6 +1080,7 @@ function showTitle(){
   <div class="title-animals">${['rabbit','bear','panda','cat'].map(i=>animalSVG(ANIMALS.find(a=>a.id==i),'happy')).join('')}</div>
   <div class="title-actions"><button class="go btn3" data-act="start"><span>게임 시작!</span></button><button class="go alt btn3" data-act="book"><span>레시피 북</span></button><button class="go alt btn3" data-act="shop" style="background:#FFD35A"><span>상점</span></button><button class="go alt btn3" data-act="cal" style="background:#7FC8F5"><span>달력</span></button></div></div>`;}
 /* 버튼 */
+let adBusy=false;
 document.addEventListener('click',e=>{
   if(suppress&&e.target.closest('#scroller')){suppress=false;return}const b=e.target.closest('[data-act]');if(!b||!b.dataset.act||b.disabled)return;const parts=b.dataset.act.split(':'),a=parts[0],v=parts.slice(1).join(':'),m=S.me;
   if(a=='noturn'){noturn=true;fit();return}
@@ -1049,7 +1098,12 @@ document.addEventListener('click',e=>{
   if(a=='cal'){pop();showCal();return}
   if(a=='calclose'){pop();$('#calv').hidden=true;return}
   if(a=='dayend'){pop();showDayEnd();return}
-  if(a=='nextday'){pop();nextDay();$('#dayv').hidden=true;$('#calv').hidden=true;newOrder();return}
+  if(a=='nextday'){if(adBusy)return;pop();
+    const go=()=>{adBusy=false;nextDay();$('#dayv').hidden=true;$('#calv').hidden=true;newOrder()};
+    /* 원스토어 웹게임: 다음 날로 넘어가기 전에 전면광고를 한 번 보여 줘요. 광고가 없거나 실패해도 그냥 넘어가요 */
+    const ad=window.cakeAds&&window.cakeAds.nextDay;if(!ad){go();return}
+    adBusy=true;const sp=e.target.closest('button')?.querySelector('span');if(sp)sp.textContent='광고 불러오는 중…';
+    Promise.resolve().then(()=>window.cakeAds.nextDay()).then(go,go);return}
   if(a=='home'){pop();showTitle();return}
   if(a=='book'){pop();showBook();return}
   if(a=='closebook'){pop();$('#bookv').hidden=true;return}
@@ -1089,6 +1143,17 @@ window.cakeHooks={
   resume(){if(!paused)return;paused=false;try{ac&&ac.resume()}catch(e){}if(bgmWas)startBgm()},
   save,back:backStep};
 document.addEventListener('visibilitychange',()=>document.hidden?cakeHooks.pause():cakeHooks.resume());
+/* 첫 화면 거리: 동물 손님들이 가게 앞 인도를 지나가요. 가끔은 가게 옆에 멈춰서 하트를 띄워요 */
+const HEARTI='<svg class="heart" viewBox="0 0 24 24"><path d="M12 21C5 15.5 2.5 12.5 2.5 8.6 2.5 5.8 4.7 3.6 7.4 3.6c1.9 0 3.6 1 4.6 2.6 1-1.6 2.7-2.6 4.6-2.6 2.7 0 4.9 2.2 4.9 5 0 3.9-2.5 6.9-9.5 12.4z" fill="#FF5E8E" stroke="#5B3A29" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+function spawnWalker(){const box=$('#walkers');if(!box||$('#title').hidden||document.hidden||paused||box.children.length>=3)return;
+  const cu=pick(CUSTS),Wd=app.offsetWidth,dir=Math.random()<.5?1:-1,x0=dir>0?-140:Wd+30,x1=dir>0?Wd+30:-140,stop=Math.random()<.5;
+  const side=Math.random()<.5?-1:1,xm=Wd/2+side*(250+Math.random()*80)-54,dur=(10000+Math.random()*5000)*(stop?1.25:1);
+  const el=document.createElement('div');el.className='walker';el.innerHTML=`${HEARTI}<div class="wb" style="animation-delay:-${Math.random().toFixed(2)}s">${custSVG(cu,'happy')}</div>`;box.appendChild(el);
+  const T=x=>({transform:`translateX(${x}px)`});
+  const an=el.animate(stop?[T(x0),{...T(xm),offset:.42},{...T(xm),offset:.6},T(x1)]:[T(x0),T(x1)],{duration:dur,easing:'linear',fill:'forwards'});
+  if(stop){setTimeout(()=>el.classList.add('peek'),dur*.42);setTimeout(()=>el.classList.remove('peek'),dur*.6)}
+  an.onfinish=()=>el.remove();setTimeout(()=>el.remove(),dur+500)}
+setInterval(spawnWalker,2400);
 /* 안드로이드 앱: 처음 화면에서 뒤로 가기를 누르면 앱을 내려요 */
 const capApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
 if(capApp)capApp.addListener('backButton',()=>{if(!backStep())capApp.minimizeApp?capApp.minimizeApp():capApp.exitApp()});

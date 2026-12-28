@@ -344,6 +344,9 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 #title .title-actions{z-index:4}
 /* 원스토어 앱 안: 오른쪽 위에 원스토어 메뉴 버튼이 떠 있어서, 완성 버튼은 오른쪽 아래로, 날짜 표시는 조금 아래로 */
 #app.ones .next{top:auto;bottom:16px}
+.next{z-index:6}
+/* 재료 칸(버튼) 위에서 손가락으로 끌어도 위아래 스크롤이 되게 */
+.scroller button,.scroller .cell{touch-action:pan-y}
 #app.ones .daybar{top:124px}
 .toast{position:absolute;left:50%;bottom:24px;translate:-50% 0;z-index:30;background:rgba(60,40,30,.9);color:#fff;font-size:22px;padding:10px 22px;border-radius:99px;white-space:nowrap;pointer-events:none;animation:pop .3s}
 /* 프로스팅·토핑(과일·소스·꾸미기)은 한 줄에 2개씩 크게 */
@@ -379,7 +382,7 @@ sdk.initializeAsync()
 </script>
 </head>
 <body>
-<div id="app" class="wood">
+<div id="app" class="wood ones">
   
     
   <div class="abs" id="work" style="z-index:4"><svg id="cake" viewBox="20 -6 260 250" aria-label="만들고 있는 케이크"></svg><div class="taphint" id="taphint" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="24" r="17" fill="none" stroke="#fff" stroke-width="6" opacity=".95"/><circle cx="50" cy="24" r="28" fill="none" stroke="#fff" stroke-width="4" opacity=".55"/><path d="M42 92L36 62C34 54 44 50 47 58L48 30a7 7 0 0 1 14 0v24l12 2c7 1 10 6 9 12l-4 24z" fill="#FFF8EC" stroke="#5B3A29" stroke-width="4.5" stroke-linejoin="round"/></svg></div></div>

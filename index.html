@@ -20,7 +20,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .paw{background-color:#EEF1FF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='%23C9D3FA'%3E%3Cellipse cx='45' cy='58' rx='15' ry='13'/%3E%3Ccircle cx='29' cy='38' r='6.5'/%3E%3Ccircle cx='41' cy='30' r='6.5'/%3E%3Ccircle cx='53' cy='31' r='6.5'/%3E%3Ccircle cx='62' cy='40' r='6.5'/%3E%3C/g%3E%3Cg fill='%23D6DDFB' transform='translate(90 90)'%3E%3Cellipse cx='45' cy='58' rx='15' ry='13'/%3E%3Ccircle cx='29' cy='38' r='6.5'/%3E%3Ccircle cx='41' cy='30' r='6.5'/%3E%3Ccircle cx='53' cy='31' r='6.5'/%3E%3Ccircle cx='62' cy='40' r='6.5'/%3E%3C/g%3E%3C/svg%3E")}
 #app{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;overflow:hidden}
 .abs{position:absolute}
-.room,.counter{position:absolute;inset:0;width:1280px;height:720px;pointer-events:none}
+.room,.counter{position:absolute;inset:0;width:100%;height:720px;pointer-events:none}
 .sp{position:absolute;width:30px;height:30px;pointer-events:none;animation:tw 2.4s ease-in-out infinite}
 
 /* 첫 화면: 딸기 케이크 지붕과 파스텔 케이크 가게 */
@@ -277,7 +277,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .daybar u.on{background:#FF5E8E}
 #app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;transition:background 1.2s}
 #app.tod0::after{background:rgba(255,245,200,.10)}
-#app.tod2::after{background:rgba(255,120,50,.13)}
+#app.tod1::after{background:rgba(255,170,90,.08)}
 .dayend{display:flex;gap:30px;align-items:center;margin-top:14px}
 .dbest{margin:0;width:420px;background:var(--card);border:5px solid var(--ol);border-radius:30px;padding:6px 10px;box-shadow:0 7px 0 var(--ol);text-align:center}
 .dbest svg.cake{width:100%;height:auto;max-height:320px}
@@ -315,6 +315,15 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .trybox .bic{width:64px;height:64px;flex:none;display:flex}.trybox .bic svg{width:100%;height:100%}
 .trybox .go{height:50px;font-size:20px;padding:0 14px;white-space:nowrap}
 #title .title-actions .go.alt{width:124px;padding:0 6px;font-size:22px;white-space:nowrap}
+/* 넓은 화면: 늘어난 폭(--dx)만큼 케이크 자리를 넓히고 위쪽 버튼·주문 카드를 옮겨요 */
+#work{width:calc(736px + var(--dx,0px))}
+.order{left:calc(506px + var(--dx,0px)/2)}
+.pillbtn.undo{left:calc(886px + var(--dx,0px))}.pillbtn.redo{left:calc(982px + var(--dx,0px))}
+#title .title-scene{right:auto;width:1280px;left:calc(var(--dx,0px)/2)}
+/* 토핑(과일·소스·꾸미기)은 한 줄에 2개씩 크게 */
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.two .cell{height:160px}
+.grid.two .cell .well svg{width:140px;height:130px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <script type="module">
@@ -337,8 +346,8 @@ sdk.initializeAsync()
   <div class="abs hint" id="hint"></div>
   <div class="abs order" data-act="zoom" role="button" aria-label="주문 크게 보기"><div id="cust"></div><div id="bubble"></div></div>
   <button class="abs home btn3" data-act="home" aria-label="처음으로"><svg viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#fff" stroke="#5B3A29" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
-  <button class="abs pillbtn btn3" style="left:886px" data-act="undo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3" stroke="#5B3A29" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button class="abs pillbtn btn3" style="left:982px" data-act="redo" aria-label="다시하기"><svg viewBox="0 0 24 24"><path d="M16 5l5 5-5 5M21 10H10a6 6 0 0 0 0 12h3" stroke="#5B3A29" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="abs pillbtn undo btn3" data-act="undo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3" stroke="#5B3A29" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="abs pillbtn redo btn3" data-act="redo" aria-label="다시하기"><svg viewBox="0 0 24 24"><path d="M16 5l5 5-5 5M21 10H10a6 6 0 0 0 0 12h3" stroke="#5B3A29" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="abs coins" aria-label="코인 상점" data-act="shop" role="button" style="cursor:pointer"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="9.5" ry="5.5" fill="#E8A21A" stroke="#5B3A29" stroke-width="1.8"/><ellipse cx="12" cy="11" rx="9.5" ry="5.5" fill="#FFC93C" stroke="#5B3A29" stroke-width="1.8"/><ellipse cx="12" cy="11" rx="5.5" ry="2.8" fill="none" stroke="#E8A21A" stroke-width="1.6"/><path d="M6 9.5q2-2 5-2.4" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><span id="coins">0</span></div>
   <div class="abs lvbar" aria-label="레벨"><b id="lv">Lv.1</b><div class="track"><i id="lvfill"></i></div><small id="lvtxt">0/6</small><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC43A" stroke="#5B3A29" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
   <button class="abs music btn3" id="musicBtn" data-act="music" aria-label="배경음악 켜기/끄기"></button>
@@ -688,13 +697,13 @@ const lvOk=id=>lv()>=needLv(id);
 const drawCoins=()=>{$('#coins').textContent=P.coins;$('#lv').textContent='Lv.'+lv();const x=P.xp%XPL;$('#lvfill').style.width=(x/XPL*100)+'%';$('#lvtxt').textContent=x+'/'+XPL};
 /* 하루와 달력: 손님을 몇 명 받으면 하루가 지나요 (게임 속 날짜, 7일 = 한 주, 28일 = 한 달) */
 if(!P.day)P.day=1;if(P.dc==null)P.dc=0;if(!P.dt)P.dt={stars:0,score:0,coins:0};if(!P.stamps)P.stamps={};
-const DOW=['월','화','수','목','금','토','일'],TOD=['아침','점심','저녁'];
+const DOW=['월','화','수','목','금','토','일'],TOD=['오전','오후'];
 const dowOf=d=>(d-1)%7,mdayOf=d=>(d-1)%28+1,monOf=d=>Math.floor((d-1)/28)+1;
 const isSat=d=>dowOf(d)==5,isMon=d=>dowOf(d)==0,isWed=d=>dowOf(d)==2,isBday=d=>mdayOf(d)==14,isMonthEnd=d=>mdayOf(d)==28;
 const baseN=()=>{const L=lv();return L>=6?6:L>=4?5:L>=2?4:3};
 if(!P.dn)P.dn=baseN()+(isSat(P.day)?1:0);
 function nextDay(){P.day++;P.dn=baseN()+(isSat(P.day)?1:0);P.dc=0;P.dt={stars:0,score:0,coins:0};delete P.dbest;save()}
-const tod=()=>P.dc==0?0:P.dc>=P.dn-1?2:1;
+const tod=()=>P.dc<Math.ceil(P.dn/2)?0:1;/* 하루 손님의 앞 절반은 오전, 뒤 절반은 오후 */
 const SALEI='<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-7 7z" fill="#FF7EAC" stroke="#5B3A29" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="8" r="1.6" fill="#fff"/></svg>';
 const PARTYI='<svg viewBox="0 0 24 24"><path d="M12 16q-2 3 0 6" stroke="#5B3A29" stroke-width="1.3" fill="none"/><ellipse cx="12" cy="9" rx="6" ry="7" fill="#69C3F4" stroke="#5B3A29" stroke-width="1.6"/><path d="M12 16l-1.6 1.6h3.2z" fill="#69C3F4" stroke="#5B3A29" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="9.5" cy="6.5" rx="1.6" ry="2.4" fill="#fff" opacity=".6"/></svg>';
 const BDAYI='<svg viewBox="0 0 24 24"><rect x="4" y="12" width="16" height="9" rx="2" fill="#FFB3C8" stroke="#5B3A29" stroke-width="1.6"/><path d="M4.5 15.5q1.9 1.8 3.8 0t3.8 0 3.8 0 3.6 0" stroke="#fff" stroke-width="1.4" fill="none"/><rect x="11" y="6.5" width="2" height="5.5" fill="#fff" stroke="#5B3A29" stroke-width="1"/><path d="M12 2.2q2 2.2 0 4-2-1.8 0-4z" fill="#FFB020" stroke="#5B3A29" stroke-width=".8"/></svg>';
@@ -708,7 +717,7 @@ const skyIcon=t=>{const bg=['#CDEBFF','#7FC8F5','#FFB27A'][t],[sx,sy]=[[11,24],[
 const stampSVG=g=>{const sp=(x,y,s)=>`<path transform="translate(${x},${y}) scale(${s})" d="M0-6l1.8 3.7 4 .6-2.9 2.8.7 4L0 3.2-3.6 5.1l.7-4-2.9-2.8 4-.6z" fill="#FF5E8E"/>`;
   return`<svg class="stampi" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="${['','#FFE3EC','#FFEFB0','#FFD35A'][g]||'#FFE3EC'}" stroke="#E0407A" stroke-width="3" stroke-dasharray="5 2.5"/>${(g==3?[[20,14,.95],[12.5,25,.95],[27.5,25,.95]]:g==2?[[13,20.5,1.05],[27,20.5,1.05]]:[[20,20.5,1.4]]).map(p=>sp(...p)).join('')}</svg>`};
 function drawDay(){const t=tod();app.classList.remove('tod0','tod1','tod2');app.classList.add('tod'+t);
-  $('#daybar').innerHTML=`${skyIcon(t)}<span><b>${P.day}일째</b> ${DOW[dowOf(P.day)]}요일 · ${TOD[t]}</span><i>${[...Array(P.dn)].map((_,i)=>`<u class="${i<P.dc?'on':''}"></u>`).join('')}</i>${eventsOf(P.day).map(e=>e.ic).join('')}`}
+  $('#daybar').innerHTML=`${skyIcon(t?1:0)}<span><b>${P.day}일째</b> ${DOW[dowOf(P.day)]}요일 · ${TOD[t]}</span><i>${[...Array(P.dn)].map((_,i)=>`<u class="${i<P.dc?'on':''}"></u>`).join('')}</i>${eventsOf(P.day).map(e=>e.ic).join('')}`}
 /* 그날 마지막 손님을 보내면: 도장, 주말 보너스, 한 달 결산 선물 */
 function closeDay(){const t=P.dt,a=t.stars/Math.max(1,P.dc);P.stamps[P.day]=a>=2.5?3:a>=1.8?2:1;
   if(isSat(P.day))t.bonus=20;
@@ -790,6 +799,7 @@ function drawTray(){
   const tstep=tid?{shape:0,cream:1,fcolor:2}[kind(tid)]??(FRUITS.some(f=>f.id==tid)?3:5):-1;
   $('#rail').innerHTML=STEPS.map((st,i)=>`<button class="${i==S.step?'on':''}" data-act="cat:${i}" aria-label="${st.t}">${ic[i]}${i==tstep?`<span class="rtry">${TRYI}</span>`:''}</button>`).join('');
   const all=STEPS[S.step].c().filter(Boolean),cells=all.filter(c=>c.sec||!c.lock||c.act=='locked:'+tid),locked=all.some(c=>c.lock);
+  $('#grid').classList.toggle('two',[3,4,5].includes(S.step));
   $('#grid').innerHTML=cells.map(c=>c.sec!=null?`<div class="sec">${c.sec}<i></i></div>`:c.lock?
     `<button class="cell trialcell" data-act="trial:${tid}" aria-label="${BY[tid].n} 써 보기"><span class="well">${c.ic}</span><span class="price trytag">${TRYI}${tprice(tid)?'써 보기 '+tprice(tid):'공짜!'}</span></button>`:
     `<button class="cell${c.sel?' sel':''}" data-act="${c.act}" aria-label="${c.lb||''}"><span class="well">${c.ic}</span>${c.bonus?`<span class="price">${LVSTAR}+${c.bonus}점</span>`:''}</button>`).join('')
@@ -865,7 +875,7 @@ function orderLine(o){const r=o.recipe?RECIPES.find(x=>x.id==o.recipe):RL().find
   return{head:'',text:pick(opts)}}
 function showIntro(zoom){const r=RL().find(x=>x.f(S.order));
   if(!zoom){const L=S.order.line||(S.order.line=orderLine(S.order)),f=$('#introFull');f.hidden=false;
-    f.innerHTML=`<div class="intro"><div class="ani">${custSVG(S.animal,'wait')}</div><div class="order-panel"><div class="ibub"><h3>${S.order.bday?'생일 손님 · ':''}${TOD[tod()]} 손님 · ${S.animal.n}의 주문</h3><p>“${L.text}”</p>${cakeSVG(S.order)}</div><button class="go btn3 order-start" data-act="begin"><span>${WORD()} 만들기!</span></button></div></div>`;return}
+    f.innerHTML=`<div class="intro"><div class="ani">${custSVG(S.animal,'wait')}</div><div class="order-panel"><div class="ibub"><h3>${S.order.bday?'생일 손님 · ':''}${S.animal.n}의 주문</h3><p>“${L.text}”</p>${cakeSVG(S.order)}</div><button class="go btn3 order-start" data-act="begin"><span>${WORD()} 만들기!</span></button></div></div>`;return}
   const it=$('#intro');it.hidden=false;const act=zoom?'unzoom':'begin';it.dataset.act=act;
   it.innerHTML=`<div class="pop" data-act="noop"><div class="face">${custSVG(S.animal,'wait',1)}</div><h3>${S.animal.n}의 주문${r?': '+r.n:''}</h3><div class="big"><svg class="cake" viewBox="22 -6 256 252" role="img" aria-label="주문">${cakeInner(S.order)}</svg></div><button class="x btn3" data-act="${act}" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M6 6l12 12M18 6L6 18" stroke="#5B3A29" stroke-width="1.2" stroke-linecap="round" opacity=".3"/></svg></button><button class="go btn3" data-act="${act}"><span>${zoom?'계속 만들기!':WORD()+' 만들기!'}</span></button></div>`}
 function drawCust(m,enter){const c=$('#cust');c.className=enter?'enter':'';c.innerHTML=custSVG(S.animal,m,1)}
@@ -880,7 +890,8 @@ function hint(t){$('#hint').textContent=''}
 
 /* 무대 크기 맞추기 */
 const app=$('#app');let scale=1,noturn=false;
-function fit(){scale=Math.min(innerWidth/1280,innerHeight/720);app.style.transform=`scale(${scale}) translate(-50%,-50%)`;$('#turn').hidden=noturn||innerWidth>=innerHeight*.95}
+/* 가로가 긴 폰(갤럭시 울트라 등)에서는 무대를 옆으로 넓혀 양옆 빈 띠 없이 꽉 채워요 */
+function fit(){const W=Math.round(Math.min(1600,Math.max(1280,720*innerWidth/innerHeight)));app.style.width=W+'px';app.style.setProperty('--dx',(W-1280)+'px');scale=Math.min(innerWidth/W,innerHeight/720);app.style.transform=`scale(${scale}) translate(-50%,-50%)`;$('#turn').hidden=noturn||innerWidth>=innerHeight*.95}
 addEventListener('resize',fit);fit();
 
 /* 케이크 위 조작 */
